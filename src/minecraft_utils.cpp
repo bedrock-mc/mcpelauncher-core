@@ -623,6 +623,13 @@ void* MinecraftUtils::loadMinecraftLib(void* showMousePointerCallback, void* hid
         Log::info("MinecraftUtils", "Loaded libpairipcore");
     }
 
+    // libMallocRedirect.so would give the game its own allocator while the preloaded libraries stay on libc
+    for(auto name : {"malloc", "calloc", "realloc", "free", "memalign", "posix_memalign", "malloc_usable_size", "strdup"}) {
+        if(auto sym = linker::dlsym(libc, name)) {
+            hooks.emplace_back(mcpelauncher_hook_t{name, sym});
+        }
+    }
+
     // webrtc shortcut
     auto bgetifaddrs = linker::dlsym(libc, "getifaddrs");
     if(bgetifaddrs) {
